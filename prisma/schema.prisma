@@ -1,0 +1,47 @@
+// PersonaGEO Database Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Analysis {
+  id              String   @id @default(uuid())
+  fullName        String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Overall Scores
+  geoScore        Float    // 0-100 GEO brand score
+  visibilityScore Float    // 0-100 visibility across platforms
+  sentimentScore  Float    // -1 to 1 sentiment analysis
+
+  // Platform-specific data
+  socialData      Json     // Social media presence data
+  llmData         Json     // LLM perception data
+
+  // Analysis results
+  strengths       Json     // Array of strength areas
+  weaknesses      Json     // Array of improvement areas
+  recommendations Json     // Actionable recommendations
+  prompts         Json     // Ready-to-use prompts
+
+  // Visualization data
+  geoMap          Json     // GEO visibility map data
+
+  @@index([fullName])
+  @@index([createdAt])
+}
+
+model Platform {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  type        String   // social, llm, search
+  isActive    Boolean  @default(true)
+  lastChecked DateTime @default(now())
+
+  @@index([type])
+}
